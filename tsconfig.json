@@ -2,8 +2,8 @@
   "extends": "@create-figma-plugin/tsconfig",
   "compilerOptions": {
     "typeRoots": ["node_modules/@figma", "node_modules/@types"],
-    "target": "es2017",
-    "lib": ["es2017", "dom"],
+    "target": "es2019",
+    "lib": ["es2019", "dom"],
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"]
 }

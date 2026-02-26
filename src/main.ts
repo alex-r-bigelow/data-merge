@@ -33,7 +33,7 @@ async function generateFrames(csvData: string, framesPerRow: number, gap: number
   console.log("generateFrames called with", { csvData, framesPerRow, gap });
   const nodes: Array<SceneNode> = [];
   const selectedFrame = figma.currentPage.selection[0];
-  const uniqueFonts = new Set<FontName>();
+  const uniqueFonts: Record<string, Set<string>> = {};
   console.log("Selected frame:", selectedFrame);
 
   if (!selectedFrame
@@ -53,11 +53,18 @@ async function generateFrames(csvData: string, framesPerRow: number, gap: number
 
   selectedFrame.findAll(node => node.type === "TEXT").forEach((node) => {
     const textNode = node as TextNode; // Explicit type assertion
-    uniqueFonts.add(textNode.fontName as FontName);
+    textNode.getRangeAllFontNames(0,textNode.characters.length).forEach(fontName => {
+      uniqueFonts[fontName.family] ??= new Set();
+      uniqueFonts[fontName.family].add(fontName.style);
+    })
   });
 
   try {
-    const fontLoadPromises = Array.from(uniqueFonts).map(font => figma.loadFontAsync(font));
+    const fontLoadPromises = Object.entries(uniqueFonts).flatMap(([family, styles]) => {
+      return Array.from(styles).map(style => {
+        figma.loadFontAsync({ family, style });
+      })
+    });
     await Promise.all(fontLoadPromises);
   } catch (error) {
     console.error("Error during font loading:", error);  
